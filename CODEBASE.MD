@@ -7,6 +7,8 @@
 
 This document is the canonical map of the repository for contributors and tooling. User-facing install/usage remains in [README.md](README.md). [AGENTS.md](AGENTS.md) is only a short pointer here. The live action queue is [WORKLIST.md](WORKLIST.md). [RELEASE_READINESS.md](RELEASE_READINESS.md), [STANDARDS_AUDIT.md](STANDARDS_AUDIT.md), and [PROJECT_ISSUES.md](PROJECT_ISSUES.md) are historical provenance, not the live queue.
 
+When working on custom nodes, reference the [ComfyUI extensions docs](https://github.com/Comfy-Org/ComfyUI_frontend/tree/main/docs/extensions). See [CONTRIBUTING.md](CONTRIBUTING.md#comfyui-extensions-custom-nodes).
+
 ---
 
 ## What this project is
@@ -229,6 +231,8 @@ Transient files (gitignored): `.ralph-state.json`, `.tasks.lock`, `specs/.curren
 
 ## Adding a new node (checklist)
 
+Consult the [ComfyUI extensions docs](https://github.com/Comfy-Org/ComfyUI_frontend/tree/main/docs/extensions) before adding or changing custom nodes, widgets, or extension hooks. Page-level guidance is in [CONTRIBUTING.md](CONTRIBUTING.md#comfyui-extensions-custom-nodes).
+
 1. Add `newnode.py` with V1/V3 dual schema (copy `cxtoggle.py`).
 2. Add `js/newnode.js`: widget subclass + `registerExtension` + `beforeRegisterNodeDef` widget replacement.
 3. Merge mappings in `__init__.py` and add class to `cxSliderExtensionCombined.get_node_list()`.
@@ -249,3 +253,4 @@ Transient files (gitignored): `.ralph-state.json`, `.tasks.lock`, `specs/.curren
 | [STANDARDS_AUDIT.md](STANDARDS_AUDIT.md) | Historical ComfyUI compliance snapshot (not the live queue) |
 | [PROJECT_ISSUES.md](PROJECT_ISSUES.md) | Historical gap tracker (not the live queue) |
 | [LICENSE](LICENSE) | MIT terms |
+| [ComfyUI extensions docs](https://github.com/Comfy-Org/ComfyUI_frontend/tree/main/docs/extensions) | Upstream custom-node and frontend extension reference |

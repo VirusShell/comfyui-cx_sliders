@@ -35,6 +35,23 @@ Thanks for helping improve **comfyui-cx_sliders**.
 - **Python**: Dual V1/V3 schema per node file; backend stays pass-through.
 - **JavaScript**: Custom widgets via `addCustomWidget()`; override `_draw` / `_mouse`, not `draw` / `mouse`.
 - **Do not** reintroduce hidden widgets, `getExtraMenuOptions`, or manual slot Y math — see [CODEBASE.MD](CODEBASE.MD).
+- **Upstream extensions docs**: consult them when changing custom nodes (see below).
+
+## ComfyUI extensions (custom nodes)
+
+When working on custom nodes — Python node modules, `js/` widgets, `app.registerExtension` hooks, menus, serialization, or help docs — use the ComfyUI frontend extensions documentation as the upstream reference:
+
+**[ComfyUI extensions docs](https://github.com/Comfy-Org/ComfyUI_frontend/tree/main/docs/extensions)** (`Comfy-Org/ComfyUI_frontend`, `docs/extensions` on `main`)
+
+| Page | Use when |
+|------|----------|
+| [README.md](https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/docs/extensions/README.md) | Overview of extensions, custom nodes, and related official JS docs |
+| [development.md](https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/docs/extensions/development.md) | How Python nodes and `WEB_DIRECTORY` JavaScript load; seed `control_after_generate` behavior |
+| [core.md](https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/docs/extensions/core.md) | Extension registration, hook order, and per-workflow graph behavior |
+| [node-menu-compatibility.md](https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/docs/extensions/node-menu-compatibility.md) | `getNodeMenuItems` and Vue node-menu callback rules |
+| [widget-value-recipe-book.md](https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/docs/extensions/widget-value-recipe-book.md) | Reactive widget UI patterns (`computed`, `watch`, one source of truth) |
+
+Related official pages linked from that tree: [JavaScript extensions](https://docs.comfy.org/custom-nodes/js/javascript_overview), [extension hooks](https://docs.comfy.org/custom-nodes/js/javascript_hooks), and [Canvas Pointer API](https://docs.comfy.org/custom-nodes/js/canvas-pointer-api).
 
 ## Architecture docs
 
@@ -45,6 +62,7 @@ Contributors should start with these:
 | [README.md](README.md) | Install and usage |
 | [CODEBASE.MD](CODEBASE.MD) | Repository map |
 | [WORKLIST.md](WORKLIST.md) | Live action queue |
+| [ComfyUI extensions docs](https://github.com/Comfy-Org/ComfyUI_frontend/tree/main/docs/extensions) | Upstream reference for custom nodes and frontend extensions |
 
 [AGENTS.md](AGENTS.md) is only a short pointer to README, CODEBASE, WORKLIST, and this file. `RELEASE_READINESS.md`, `STANDARDS_AUDIT.md`, and `PROJECT_ISSUES.md` are historical provenance, not the live queue.
 
