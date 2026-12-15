@@ -2,7 +2,7 @@
 // Button-style toggle with configurable states and custom labels
 
 import { app } from "../../scripts/app.js";
-import { clamp, MARGIN, COLORS, cxLog, openColorPicker } from "./cx_utils.js";
+import { clamp, MARGIN, COLORS, cxLog, openColorPicker, replaceNodeWidget } from "./cx_utils.js";
 import { CxBaseWidget } from "./cx_base_widget.js";
 
 export class CxToggleWidget extends CxBaseWidget {
@@ -133,10 +133,6 @@ app.registerExtension({
     nodeType.prototype.onNodeCreated = function() {
       onNodeCreated?.apply(this, arguments);
       try {
-        // Remove framework-created "toggle" widget, replace with custom at same index
-        const idx = this.widgets?.findIndex(w => w.name === "toggle") ?? -1;
-        if (idx >= 0) this.widgets.splice(idx, 1);
-
         // Set default properties (config-only state, NOT in widget.value)
         this.properties = this.properties || {};
         Object.assign(this.properties, {
@@ -148,14 +144,7 @@ app.registerExtension({
           textColor: "auto",
         });
 
-        const widget = new CxToggleWidget("toggle", 0);
-
-        // Insert at same index (preserves widgets_values serialization order)
-        if (idx >= 0) {
-          this.widgets.splice(idx, 0, widget);
-        } else {
-          this.addCustomWidget(widget);
-        }
+        replaceNodeWidget(this, "toggle", new CxToggleWidget("toggle", 0));
 
         this.setSize(this.computeSize());
 

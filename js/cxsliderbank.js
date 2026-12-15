@@ -2,7 +2,7 @@
 // Tasks 1.30-1.36 build this file incrementally. This is task 1.30: class skeleton + buttons.
 
 import { app } from "../../scripts/app.js";
-import { COLORS, MARGIN, clamp, cxLog } from "./cx_utils.js";
+import { COLORS, MARGIN, clamp, cxLog, replaceNodeWidget } from "./cx_utils.js";
 import { CxNumericWidget } from "./cx_base_widget.js";
 
 export class CxSliderBankWidget extends CxNumericWidget {
@@ -20,7 +20,18 @@ export class CxSliderBankWidget extends CxNumericWidget {
     super(name, defaultObj, isInteger);
   }
 
+  _normalizeValue() {
+    if (typeof this.value === "string") this.deserializeValue(this.value);
+    if (!this.value || typeof this.value !== "object" || Array.isArray(this.value)) {
+      const zero = this._isInteger ? 0 : 0.0;
+      const next = {};
+      for (let i = 1; i <= 8; i++) next[`s${i}`] = zero;
+      this.value = next;
+    }
+  }
+
   serializeValue(node, index) {
+    this._normalizeValue();
     return JSON.stringify(this.value);
   }
 
@@ -49,6 +60,7 @@ export class CxSliderBankWidget extends CxNumericWidget {
   }
 
   _draw(ctx, node, width, y, height) {
+    this._normalizeValue();
     const count = this._getProp("sliderCount", 3);
     const labels = this._getLabels();
 
@@ -251,12 +263,6 @@ app.registerExtension({
     nodeType.prototype.onNodeCreated = function() {
       onNodeCreated?.apply(this, arguments);
       try {
-        // Remove the framework-created "values" STRING widget, replace with custom bank widget
-        const fwIdx = this.widgets?.findIndex(w => w.name === "values");
-        if (fwIdx !== undefined && fwIdx >= 0) {
-          this.widgets.splice(fwIdx, 1);
-        }
-
         // Set default properties
         this.properties = this.properties || {};
         Object.assign(this.properties, {
@@ -273,8 +279,7 @@ app.registerExtension({
         });
 
         // Add custom bank widget with name "values" to match backend input
-        const bankWidget = new CxSliderBankWidget("values", isInteger);
-        this.addCustomWidget(bankWidget);
+        const bankWidget = replaceNodeWidget(this, "values", new CxSliderBankWidget("values", isInteger));
 
         // Set initial outputs to match sliderCount
         bankWidget._reconcileOutputs(this);
@@ -292,6 +297,7 @@ app.registerExtension({
       onConfigure?.apply(this, arguments);
       try {
         const bankWidget = this.widgets?.find(w => w.name === "values");
+        bankWidget?._normalizeValue?.();
         // v1.x migration: detect old format via properties.value_1
         if (info.properties?.value_1 !== undefined) {
           const count = info.properties.sliderCount ?? info.properties.slider_count ?? 3;

@@ -41,6 +41,35 @@ export const COLORS = {
   },
 };
 
+/**
+ * Replace a framework widget with a custom widget at the same index.
+ * Uses removeWidget + addCustomWidget so the frontend widget store tracks
+ * the replacement, then restores the original index for widgets_values order.
+ * @param {object} node
+ * @param {string} name
+ * @param {object} widget
+ * @returns {object} The widget now stored on the node
+ */
+export function replaceNodeWidget(node, name, widget) {
+  const widgets = node.widgets;
+  const existing = widgets?.find((w) => w.name === name);
+  const idx = existing && widgets ? widgets.indexOf(existing) : -1;
+  if (existing) {
+    if (typeof node.removeWidget === "function") node.removeWidget(existing);
+    else if (idx >= 0) node.widgets.splice(idx, 1);
+  }
+  const created = node.addCustomWidget(widget);
+  const placed = created ?? node.widgets?.find((w) => w.name === name) ?? widget;
+  if (placed && idx >= 0 && node.widgets) {
+    const at = node.widgets.indexOf(placed);
+    if (at >= 0 && at !== idx) {
+      node.widgets.splice(at, 1);
+      node.widgets.splice(Math.min(idx, node.widgets.length), 0, placed);
+    }
+  }
+  return placed;
+}
+
 // --- Value utilities ---
 
 /**

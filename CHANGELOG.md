@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Example workflow template thumbnails: example_workflows/cx_sliders_demo.jpg and cx_slider_bank_demo.jpg (same-basename convention for ComfyUI Browse Templates). Diagram placeholders pending live ComfyUI captures.
 - Pack Registry/Manager icon at media/icon.png, referenced by [tool.comfy] Icon (no version bump; listing icon appears on next intentional Registry publish).
 
+### Fixed
+- Custom widgets no longer store the owning node on `_node`, which collided with the frontend widget node reference and aborted workflow load with `Cannot read properties of null (reading 'graph')`.
+- Slider, toggle, and slider-bank widgets are registered with `removeWidget` and `addCustomWidget` so saved workflows restore their values.
+
 ### Changed
 - Contributor docs now point custom-node work at the ComfyUI frontend extensions documentation (`ComfyUI_frontend/docs/extensions`).
 - Docs hygiene so living docs match the 1.1.0 tree (six nodes, Icon shipped, cxDial gone). Unused `COLORS.dial` palette key removed; nothing referenced it. `PROJECT_ISSUES.md` is now a stub pointing at `WORKLIST.md`.
