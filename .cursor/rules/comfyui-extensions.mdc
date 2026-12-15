@@ -1,0 +1,21 @@
+---
+description: Consult ComfyUI extensions docs when working on custom nodes
+globs: "*.py,js/**,**/__init__.py"
+alwaysApply: false
+---
+
+# ComfyUI extensions (custom nodes)
+
+When adding or changing custom nodes, widgets, menus, serialization, or `app.registerExtension` hooks, consult the upstream extensions documentation:
+
+https://github.com/Comfy-Org/ComfyUI_frontend/tree/main/docs/extensions
+
+Use the page map in CONTRIBUTING.md (`ComfyUI extensions (custom nodes)`):
+
+- `development.md` — Python node and `WEB_DIRECTORY` JavaScript loading; seed `control_after_generate`
+- `core.md` — `registerExtension`, hook order, per-workflow graphs
+- `node-menu-compatibility.md` — `getNodeMenuItems` and Vue menu callbacks
+- `widget-value-recipe-book.md` — reactive widget value patterns
+- `README.md` — overview and links to official JS extension docs
+
+Keep this pack's local contracts in CODEBASE.MD and CONTRIBUTING.md. Treat the extensions docs as the upstream source for ComfyUI custom-node behavior.

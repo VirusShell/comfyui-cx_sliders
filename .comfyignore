@@ -4,6 +4,7 @@
 # Spec / agent / local tooling
 specs/
 .claude/
+.cursor/
 archives/
 troubleshooting_images/
 *.lnk
