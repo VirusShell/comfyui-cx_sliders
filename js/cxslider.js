@@ -2,7 +2,7 @@
 // Horizontal bar slider with drag interaction, Ctrl/Shift modifiers, and v1.x migration
 
 import { app } from "../../scripts/app.js";
-import { clamp, MARGIN, COLORS, cxLog } from "./cx_utils.js";
+import { clamp, MARGIN, COLORS, cxLog, replaceNodeWidget } from "./cx_utils.js";
 import { CxNumericWidget } from "./cx_base_widget.js";
 
 class CxSliderWidget extends CxNumericWidget {
@@ -65,7 +65,7 @@ class CxSliderWidget extends CxNumericWidget {
     ratio = this._applySnap(ratio, event.shiftKey);
     if (!this._unlock) ratio = clamp(ratio, 0, 1);
     this.value = this._valueFromRatio(ratio);
-    this._node?.setDirtyCanvas(true, true);
+    this._cxNode?.setDirtyCanvas(true, true);
   }
 }
 
@@ -115,8 +115,6 @@ app.registerExtension({
     nodeType.prototype.onNodeCreated = function() {
       onNodeCreated?.apply(this, arguments);
       try {
-        const idx = this.widgets?.findIndex(w => w.name === "value") ?? -1;
-        if (idx >= 0) this.widgets.splice(idx, 1);
         this.properties = this.properties || {};
         const defaultVal = isInteger ? 1 : 1.0;
         Object.assign(this.properties, {
@@ -129,12 +127,7 @@ app.registerExtension({
           borderColor: COLORS.widget.border,
           textColor: "auto",
         });
-        const widget = new CxSliderWidget("value", defaultVal, isInteger);
-        if (idx >= 0) {
-          this.widgets.splice(idx, 0, widget);
-        } else {
-          this.addCustomWidget(widget);
-        }
+        replaceNodeWidget(this, "value", new CxSliderWidget("value", defaultVal, isInteger));
         this.setSize(this.computeSize());
         this.outputs?.forEach(o => { o.label = o.name.toLowerCase(); });
         cxLog("debug", `cxSlider value widget created`);

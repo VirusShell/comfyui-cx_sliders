@@ -156,14 +156,14 @@ No heavy computation; validation is minimal (bank JSON parse raises `ValueError`
 
 | File | ~Lines | Notes |
 |------|--------|-------|
-| `cx_utils.js` | Shared | `CX_VERSION`, `MARGIN`, `COLORS`, `cxLog`, color picker |
+| `cx_utils.js` | Shared | `CX_VERSION`, `MARGIN`, `COLORS`, `cxLog`, color picker, `replaceNodeWidget` |
 | `cx_base_widget.js` | Base | Hit areas, drag, `_buildColorMenuItems`, numeric helpers on `CxNumericWidget` |
 | `cxslider.js` | Slider | `isInteger` flag; v1 widget rename migration |
 | `cxtoggle.js` | Toggle | Discrete states + labels |
 | `cxseed.js` | Seed | Recall/random emoji buttons |
 | `cxsliderbank.js` | Bank | Largest file; row +/- , JSON `values`, output add/remove |
 
-**Hooks**: Each node file registers `beforeRegisterNodeDef` to swap the auto widget, plus top-level `getNodeMenuItems(node)` for colors and reset (migrated away from the deprecated `getExtraMenuOptions`).
+**Hooks**: Each node file registers `beforeRegisterNodeDef` to swap the auto widget through `replaceNodeWidget` (`removeWidget` then `addCustomWidget`, kept at the original index), plus top-level `getNodeMenuItems(node)` for colors and reset (migrated away from the deprecated `getExtraMenuOptions`). Custom widgets keep the owning node on `_cxNode` so the name does not overwrite the frontend widget's own node reference.
 
 **Debug**: Set `window.CX_SLIDERS_DEBUG = true` in browser console for `[cx_sliders]` logs.
 

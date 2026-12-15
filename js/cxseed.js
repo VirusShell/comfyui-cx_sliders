@@ -15,6 +15,9 @@ export class CxSeedButtonWidget extends CxBaseWidget {
 
   constructor() {
     super("cx_seed_buttons", 0, { serialize: false });
+    // UI-only: excluded from workflow widgets_values. options.serialize only
+    // affects the API prompt, not workflow persistence.
+    this.serialize = false;
   }
 
   computeSize(width) {
@@ -233,22 +236,21 @@ app.registerExtension({
       });
 
       // DO NOT remove or replace the seed/control widgets.
-      // Add UI-only button widget after them.
-      const self = this;
-      requestAnimationFrame(() => {
-        try {
+      // Add UI-only button widget after them, before configure restores values.
+      try {
+        if (!this.widgets?.some((w) => w.name === "cx_seed_buttons")) {
           const btnWidget = new CxSeedButtonWidget();
-          self.addCustomWidget(btnWidget);
-          self.setSize(self.computeSize());
-          self.outputs?.forEach((o) => {
-            o.label = o.name.toLowerCase();
-          });
-          self.setDirtyCanvas(true, true);
-          cxLog("debug", "cxSeed button widget created");
-        } catch (err) {
-          cxLog("error", "cxSeed onNodeCreated:", err);
+          this.addCustomWidget(btnWidget);
         }
-      });
+        this.setSize(this.computeSize());
+        this.outputs?.forEach((o) => {
+          o.label = o.name.toLowerCase();
+        });
+        this.setDirtyCanvas(true, true);
+        cxLog("debug", "cxSeed button widget created");
+      } catch (err) {
+        cxLog("error", "cxSeed onNodeCreated:", err);
+      }
     };
 
     // onConfigure — migration from v1.x

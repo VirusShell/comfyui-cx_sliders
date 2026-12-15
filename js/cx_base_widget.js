@@ -15,7 +15,10 @@ export class CxBaseWidget {
   last_y = 0;
 
   // --- Internal state ---
-  _node = null;           // Back-reference to owning node
+  // Named _cxNode so adoption onto the frontend widget does not overwrite
+  // BaseWidget's own `_node` reference. A null `_node` makes setNodeId read
+  // `null.graph` and aborts the whole workflow load.
+  _cxNode = null;
   _hitAreas = {};         // { name: { bounds: [x,w] or [x,y,w,h], onDown, onUp, onMove, onClick } }
   _isDragging = false;
   _dragStartPos = null;
@@ -31,7 +34,7 @@ export class CxBaseWidget {
   // --- Framework methods ---
 
   draw(ctx, node, width, y, height) {
-    this._node = node;
+    this._cxNode = node;
     this._lastHeight = height;
     try {
       this._draw(ctx, node, width, y, height);
@@ -46,7 +49,7 @@ export class CxBaseWidget {
   }
 
   mouse(event, pos, node) {
-    this._node = node;
+    this._cxNode = node;
     try {
       return this._dispatchMouse(event, pos, node);
     } catch (err) {
@@ -67,7 +70,7 @@ export class CxBaseWidget {
   // Registers pointer.onDoubleClick for value entry, then returns false
   // so mouse() still handles click/drag interaction.
   onPointerDown(pointer, node, canvas) {
-    this._node = node;
+    this._cxNode = node;
     pointer.onDoubleClick = (upEvent) => {
       const pos = [upEvent.canvasX - node.pos[0], upEvent.canvasY - node.pos[1]];
       this._onDblClick(upEvent, pos, node);
@@ -83,7 +86,7 @@ export class CxBaseWidget {
   // --- Property accessors ---
 
   _getProp(key, fallback) {
-    return this._node?.properties?.[key] ?? fallback;
+    return this._cxNode?.properties?.[key] ?? fallback;
   }
 
   _resolveTextColor(fillColorOverride) {
@@ -293,7 +296,7 @@ export class CxNumericWidget extends CxBaseWidget {
       const num = Number(v);
       if (!isNaN(num) && isFinite(num)) {
         this.value = this._roundValue(clamp(num, this._min, this._max));
-        this._node?.setDirtyCanvas(true, true);
+        this._cxNode?.setDirtyCanvas(true, true);
       } else {
         cxLog("warn", `_promptEntry: invalid input "${v}", ignoring`);
       }
@@ -306,8 +309,8 @@ export class CxNumericWidget extends CxBaseWidget {
       content: `🎨 ${labelPrefix} Fill Color`,
       callback: () => {
         openColorPicker(this._fillColor, (c) => {
-          this._node.properties.fillColor = c;
-          this._node.setDirtyCanvas(true, true);
+          this._cxNode.properties.fillColor = c;
+          this._cxNode.setDirtyCanvas(true, true);
         });
       }
     });
@@ -315,8 +318,8 @@ export class CxNumericWidget extends CxBaseWidget {
       content: `🎨 ${labelPrefix} Border Color`,
       callback: () => {
         openColorPicker(this._borderColor, (c) => {
-          this._node.properties.borderColor = c;
-          this._node.setDirtyCanvas(true, true);
+          this._cxNode.properties.borderColor = c;
+          this._cxNode.setDirtyCanvas(true, true);
         });
       }
     });
@@ -324,8 +327,8 @@ export class CxNumericWidget extends CxBaseWidget {
       content: `🎨 ${labelPrefix} Text Color`,
       callback: () => {
         openColorPicker(this._resolveTextColor(), (c) => {
-          this._node.properties.textColor = c;
-          this._node.setDirtyCanvas(true, true);
+          this._cxNode.properties.textColor = c;
+          this._cxNode.setDirtyCanvas(true, true);
         });
       }
     });
