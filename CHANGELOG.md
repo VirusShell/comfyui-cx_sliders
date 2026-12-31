@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pack Registry/Manager icon at media/icon.png, referenced by [tool.comfy] Icon (no version bump; listing icon appears on next intentional Registry publish).
 
 ### Fixed
+- cxSeed Randomize / Generate random seed no longer freezes the frontend. Default 64-bit seed range made rejection sampling compute a zero accept limit and loop forever.
 - Custom widgets no longer store the owning node on `_node`, which collided with the frontend widget node reference and aborted workflow load with `Cannot read properties of null (reading 'graph')`.
 - Slider, toggle, and slider-bank widgets are registered with `removeWidget` and `addCustomWidget` so saved workflows restore their values.
 

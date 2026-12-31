@@ -151,10 +151,48 @@ function _findControlWidget(node) {
   ) || null;
 }
 
+const UINT64_MAX = (1n << 64n) - 1n;
+const UINT64_RANGE = 1n << 64n;
+const RANDOM_SEED_MAX_ATTEMPTS = 128;
+
+function _toSeedBound(value, fallback) {
+  try {
+    if (typeof value === "bigint") return value;
+    if (typeof value === "string" && value.trim() !== "") {
+      return BigInt(value.trim());
+    }
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    return BigInt(Math.trunc(n));
+  } catch {
+    return fallback;
+  }
+}
+
+function _clampSeedBound(value) {
+  if (value < 0n) return 0n;
+  // JS Number cannot represent 2^64-1; 0xffffffffffffffff becomes 2^64.
+  if (value > UINT64_MAX) return UINT64_MAX;
+  return value;
+}
+
+function _randomUint64() {
+  const cryptoObj = globalThis.crypto;
+  if (cryptoObj?.getRandomValues) {
+    const buf = new Uint32Array(2);
+    cryptoObj.getRandomValues(buf);
+    return (BigInt(buf[0]) << 32n) | BigInt(buf[1]);
+  }
+  cxLog("warn", "cxSeed: crypto unavailable, falling back to Math.random");
+  const hi = BigInt(Math.floor(Math.random() * 0x100000000));
+  const lo = BigInt(Math.floor(Math.random() * 0x100000000));
+  return (hi << 32n) | lo;
+}
+
 function _randomSeed(min, max) {
-  const minB = BigInt(min);
-  const maxB = BigInt(max);
-  if (minB > maxB) return Number(min);
+  let minB = _clampSeedBound(_toSeedBound(min, 0n));
+  let maxB = _clampSeedBound(_toSeedBound(max, UINT64_MAX));
+  if (minB > maxB) return Number(minB);
   const span = maxB - minB + 1n;
   if (span <= 1n) return Number(minB);
 
@@ -164,25 +202,21 @@ function _randomSeed(min, max) {
     return Number(minB + offset);
   }
 
-  // Full 64-bit range: rejection sampling with crypto (ComfyUI seed convention)
-  const cryptoObj = globalThis.crypto;
-  if (!cryptoObj?.getRandomValues) {
-    cxLog("warn", "cxSeed: crypto unavailable, falling back to MAX_SAFE_INTEGER range");
-    const safeMax = BigInt(Number.MAX_SAFE_INTEGER);
-    const cappedMax = maxB > safeMax ? safeMax : maxB;
-    const cappedSpan = cappedMax - minB + 1n;
-    const offset = BigInt(Math.floor(Math.random() * Number(cappedSpan)));
-    return Number(minB + offset);
+  // Full 64-bit span covers every uint64 value, so one draw is already uniform.
+  // Sampling against 2^64-1 made the accept limit 0 and looped forever.
+  if (span === UINT64_RANGE) {
+    return Number(minB + _randomUint64());
   }
 
-  const maxUint = (1n << 64n) - 1n;
-  const limit = maxUint - (maxUint % span);
-  while (true) {
-    const buf = new Uint32Array(2);
-    cryptoObj.getRandomValues(buf);
-    const r = (BigInt(buf[0]) << 32n) | BigInt(buf[1]);
+  // Rejection sampling over [0, 2^64). Accept while r < limit so r % span
+  // is unbiased. A hard attempt cap keeps a bad bound from hanging the UI.
+  const limit = UINT64_RANGE - (UINT64_RANGE % span);
+  for (let attempt = 0; attempt < RANDOM_SEED_MAX_ATTEMPTS; attempt++) {
+    const r = _randomUint64();
     if (r < limit) return Number(minB + (r % span));
   }
+  cxLog("warn", "cxSeed: rejection sampling exhausted, using modulo fallback");
+  return Number(minB + (_randomUint64() % span));
 }
 
 function _getEffectiveMax(max, maxDigits) {
