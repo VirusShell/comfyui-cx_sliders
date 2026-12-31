@@ -23,7 +23,7 @@ jobs:
     # Skip on forks or wrong owner until repo is under VirusShell on GitHub
     if: ${{ github.repository_owner == 'VirusShell' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Need prior commit to detect whether [project].version actually changed
           fetch-depth: 2

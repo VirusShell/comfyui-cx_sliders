@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Slider, toggle, and slider-bank widgets are registered with `removeWidget` and `addCustomWidget` so saved workflows restore their values.
 
 ### Changed
+- GitHub Actions workflows now use Node 24 action majors (`checkout@v7`, `setup-python@v7`, `setup-node@v7`) and run JS syntax checks on Node 24 instead of EOL Node 20.
 - Contributor docs now point custom-node work at the ComfyUI frontend extensions documentation (`ComfyUI_frontend/docs/extensions`).
 - Docs hygiene so living docs match the 1.1.0 tree (six nodes, Icon shipped, cxDial gone). Unused `COLORS.dial` palette key removed; nothing referenced it. `PROJECT_ISSUES.md` is now a stub pointing at `WORKLIST.md`.
 - Example workflows expanded to cover all six post-cxDial nodes (Int/Float slider, toggle, seed, Int/Float bank).
